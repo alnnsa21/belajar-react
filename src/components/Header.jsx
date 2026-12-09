@@ -1,13 +1,45 @@
-function Header({ title, subtitle }) {
+import { useLocation } from "react-router";
+
+function Header() {
+    const location = useLocation();
+
+    const pageInfo = {
+        "/": {
+            title: "Dashboard",
+            subtitle: "Welcome back! Here's your daily overview.",
+        },
+        "/tasks": {
+            title: "Tasks",
+            subtitle: "Manage your daily tasks here.",
+        },
+        "/habits": {
+            title: "Habits",
+            subtitle: "Track your daily habits here.",
+        },
+        "/calendar": {
+            title: "Calendar",
+            subtitle: "Manage your upcoming schedule.",
+        },
+        "/profile": {
+            title: "Profile",
+            subtitle: "Manage your personal information.",
+        },
+    };
+
+    const currentPage = pageInfo[location.pathname] || {
+        title: "Page Not Found",
+        subtitle: "The requested page does not exist.",
+    };
+
     return (
         <header className="flex items-center justify-between border-b border-slate-200 px-8 py-5">
             <div>
                 <h2 className="text-2xl font-bold text-slate-800">
-                    {title}
+                    {currentPage.title}
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                    {subtitle}
+                    {currentPage.subtitle}
                 </p>
             </div>
 

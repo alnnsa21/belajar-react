@@ -1,63 +1,52 @@
 import { useState } from "react";
 
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+} from "react-router";
+
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
 import Calendar from "./pages/Calendar";
 import Profile from "./pages/Profile";
+import TaskDetail from "./pages/TaskDetail";
+import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 
 function App() {
-    const [activeMenu, setActiveMenu] = useState("Dashboard");
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const pageInfo = {
-        Dashboard: {
-            title: "Dashboard",
-            subtitle: "Welcome back! Here's your daily overview.",
-        },
-        Tasks: {
-            title: "Tasks",
-            subtitle: "Manage your daily tasks here.",
-        },
-        Habits: {
-            title: "Habits",
-            subtitle: "Track your daily habits here.",
-        },
-        Calendar: {
-            title: "Calendar",
-            subtitle: "Manage your upcoming schedule.",
-        },
-        Profile: {
-            title: "Profile",
-            subtitle: "Manage your personal information.",
-        },
-    };
+    function handleLogin() {
+        setIsAuthenticated(true);
+    }
 
     return (
-        <div className="flex min-h-screen">
-            <Sidebar
-                activeMenu={activeMenu}
-                setActiveMenu={setActiveMenu}
-            />
-
-            <div className="flex flex-1 flex-col">
-                <Header
-                    title={pageInfo[activeMenu].title}
-                    subtitle={pageInfo[activeMenu].subtitle}
+        <BrowserRouter>
+            <Routes>
+                <Route
+                    path="/login"
+                    element={<Login onLogin={handleLogin} />}
                 />
 
-                {activeMenu === "Dashboard" && <Dashboard />}
+                <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
+                    <Route element={<Layout />}>
+                        <Route path="/" element={<Dashboard />} />
+                        <Route path="/tasks" element={<Tasks />} />
+                        <Route path="/tasks/:id" element={<TaskDetail />} />
+                        <Route path="/habits" element={<Habits />} />
+                        <Route path="/calendar" element={<Calendar />} />
+                        <Route path="/profile" element={<Profile />} />
+                    </Route>
+                </Route>
 
-                {activeMenu === "Tasks" && <Tasks />}
-
-                {activeMenu === "Habits" && <Habits />}
-
-                {activeMenu === "Calendar" && <Calendar />}
-
-                {activeMenu === "Profile" && <Profile />}
-            </div>
-        </div>
+                <Route path="*" element={<NotFound />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 

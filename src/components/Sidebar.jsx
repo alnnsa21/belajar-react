@@ -1,10 +1,12 @@
-function Sidebar({ activeMenu, setActiveMenu }) {
+import { NavLink } from "react-router";
+
+function Sidebar() {
     const menus = [
-        "Dashboard",
-        "Tasks",
-        "Habits",
-        "Calendar",
-        "Profile",
+        { name: "Dashboard", path: "/" },
+        { name: "Tasks", path: "/tasks" },
+        { name: "Habits", path: "/habits" },
+        { name: "Calendar", path: "/calendar" },
+        { name: "Profile", path: "/profile" },
     ];
 
     return (
@@ -19,17 +21,20 @@ function Sidebar({ activeMenu, setActiveMenu }) {
 
             <nav className="mt-10 space-y-2">
                 {menus.map((menu) => (
-                    <button
-                        key={menu}
-                        onClick={() => setActiveMenu(menu)}
-                        className={`w-full rounded-lg px-4 py-3 text-left transition ${
-                            activeMenu === menu
-                                ? "bg-blue-600 text-white"
-                                : "text-slate-300 hover:bg-slate-800"
-                        }`}
+                    <NavLink
+                        key={menu.path}
+                        to={menu.path}
+                        end={menu.path === "/"}
+                        className={({ isActive }) =>
+                            `block w-full rounded-lg px-4 py-3 transition ${
+                                isActive
+                                    ? "bg-blue-600 text-white"
+                                    : "text-slate-300 hover:bg-slate-800"
+                            }`
+                        }
                     >
-                        {menu}
-                    </button>
+                        {menu.name}
+                    </NavLink>
                 ))}
             </nav>
         </aside>
