@@ -7,6 +7,7 @@ function Sidebar() {
         { name: "Habits", path: "/habits" },
         { name: "Calendar", path: "/calendar" },
         { name: "Profile", path: "/profile" },
+        { name: "Users", path: "/users" },
     ];
 
     return (

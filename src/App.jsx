@@ -17,6 +17,7 @@ import Profile from "./pages/Profile";
 import TaskDetail from "./pages/TaskDetail";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Users from "./pages/Users";
 
 function App() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -41,6 +42,7 @@ function App() {
                         <Route path="/habits" element={<Habits />} />
                         <Route path="/calendar" element={<Calendar />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/users" element={<Users />} />
                     </Route>
                 </Route>
 

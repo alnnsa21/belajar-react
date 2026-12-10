@@ -24,6 +24,10 @@ function Header() {
             title: "Profile",
             subtitle: "Manage your personal information.",
         },
+        "/users": {
+            title: "Users",
+            subtitle: "Manage your user information.",
+        },
     };
 
     const currentPage = pageInfo[location.pathname] || {
