@@ -20,9 +20,12 @@ import NotFound from "./pages/NotFound";
 import Users from "./pages/Users";
 
 function App() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(
+        () => sessionStorage.getItem("isAuthenticated") === "true"
+    );
 
     function handleLogin() {
+        sessionStorage.setItem("isAuthenticated", "true");
         setIsAuthenticated(true);
     }
 
