@@ -1,11 +1,11 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { createUser, updateUser } from "../services/userService";
 import userSchema from "../schemas/userSchema";
 
-function UserDataForm() {
+function UserDataForm({ onAddUser, editingUser, onUpdateUser, onCancelEdit }) {
     const [submitError, setSubmitError] = useState("");
     const [submittedUser, setSubmittedUser] = useState(null);
 
@@ -16,7 +16,6 @@ function UserDataForm() {
         formState: {
             errors,
             isSubmitting,
-            isSubmitSuccessful,
         },
     } = useForm({
         resolver: zodResolver(userSchema),
@@ -29,14 +28,47 @@ function UserDataForm() {
         },
     });
 
+    useEffect(() => {
+        if (editingUser) {
+            reset({
+                nama: editingUser.name,
+                email: editingUser.email,
+                telepon: editingUser.phone,
+                usia: "",
+            });
+        } else {
+            reset({
+                nama: "",
+                email: "",
+                telepon: "",
+                usia: "",
+            });
+        }
+    }, [editingUser, reset]);
+
     async function onSubmit(data) {
         setSubmitError("");
         setSubmittedUser(null);
 
-        try {
-            await new Promise((resolve) => setTimeout(resolve, 1500));
+        const userData = {
+            name: data.nama,
+            email: data.email,
+            phone: data.telepon,
+        };
 
-            setSubmittedUser(data);
+        try {
+            if (editingUser) {
+                const updatedUser = await updateUser(editingUser.id, userData);
+
+                onUpdateUser(updatedUser);
+                onCancelEdit();
+
+            } else {
+                const newUser = await createUser(userData);
+
+                onAddUser(newUser);
+            }
+
             reset();
         } catch (error) {
             setSubmitError("Gagal menyimpan data pengguna.");
@@ -150,6 +182,10 @@ function UserDataForm() {
                         </p>
 
                         <p>
+                            Id: {submittedUser.id}
+                        </p>
+
+                        <p>
                             Email: {submittedUser.email}
                         </p>
                     </div>
@@ -159,11 +195,17 @@ function UserDataForm() {
                     <button
                         type="button"
                         onClick={() => {
-                            reset();
+                            reset({
+                                nama: "",
+                                email: "",
+                                telepon: "",
+                                usia: "",
+                            });
+
                             setSubmitError("");
                             setSubmittedUser(null);
                         }}
-                        className="flex-1 rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50"
+                        className="flex-1 rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50 active:bg-gray-200"
                     >
                         Reset
                     </button>
@@ -171,7 +213,7 @@ function UserDataForm() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="flex-1 rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex-1 rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isSubmitting ? "Submitting..." : "Submit"}
                     </button>
